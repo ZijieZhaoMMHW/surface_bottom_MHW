@@ -1,0 +1,6 @@
+function header_label(f,x,y,str,sz)
+hw=min([.41 x-.001 1-x-.001]);
+annotation(f,'textbox',[x-hw y-.021 2*hw .042],'String',str,'EdgeColor','none',...
+    'FontName','Arial','FontWeight','bold','FontSize',sz,'Margin',0, ...
+    'HorizontalAlignment','center','VerticalAlignment','middle','Interpreter','tex');
+end

@@ -1,0 +1,13 @@
+m_mhw1.0
+https://github.com/ZijieZhaoMMHW/m_mhw1.0/tree/1341beb7f2a9fc1dbb9c0b2977a9c21be27ecd9c
+Zijie Zhao and Maxime Marin
+https://doi.org/10.21105/joss.01124
+GPL version 3, see LICENSE.txt.
+
+code/detects.m is the time series adaptation of detect.m used in this
+study. The event table is omitted and non-event days in mhw_ts are NaN.
+The help and comments were updated on 22 December 2026. The archived
+detector is also available in global_mv_MHW at commit
+45533776e2b7d11e4001d8b2d0076dbda4b1b743.
+
+The data, MATLAB toolboxes, M_Map and nclCM are distributed separately.

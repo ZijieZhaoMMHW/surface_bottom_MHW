@@ -1,0 +1,13 @@
+.DS_Store
+*.asv
+*.mat
+*.nc
+*.log
+/data/
+/inputs/
+/outputs/
+/figures/
+/logs/
+*.conf
+__pycache__/
+*.pyc
