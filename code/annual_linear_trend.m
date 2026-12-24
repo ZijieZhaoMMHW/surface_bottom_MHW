@@ -1,40 +1,49 @@
-function result = annual_linear_trend(values, years)
-% One OLS regression per row, retaining the calendar positions of missing years.
-years=double(years(:)'); values=double(values);
-assert(size(values,2)==numel(years) && all(diff(years)>0));
-assert(~any(isinf(values(:))));
-valid=isfinite(values); n=sum(valid,2); x=years-years(1);
-y=values; y(~valid)=0;
-xbar=sum(valid.*x,2)./max(n,1); ybar=sum(y,2)./max(n,1);
-dx=(x-xbar).*valid; dy=y-ybar; dy(~valid)=0;
-low=values; low(~valid)=Inf; high=values; high(~valid)=-Inf;
-constant=n>0 & min(low,[],2)==max(high,[],2);
-dy(constant,:)=0;
-sxx=sum(dx.^2,2); sxy=sum(dx.*dy,2); syy=sum(dy.^2,2);
-testable=n>=3 & sxx>0;
-slope=sxy./sxx; slope(~testable)=NaN;
-residual=dy-slope.*dx; residual(~valid)=0;
-sse=sum(residual.^2,2); df=n-2;
-se=sqrt(sse./df./sxx); se(~testable)=NaN;
-p=nan(size(n)); lower=p; upper=p; r2=p;
-ordinary=testable & se>0;
-t=slope(ordinary)./se(ordinary); d=df(ordinary);
-p(ordinary)=betainc(d./(d+t.^2),d/2,0.5);
-critical=sqrt(d.*(1./betaincinv(0.05,d/2,0.5)-1));
-lower(ordinary)=slope(ordinary)-critical.*se(ordinary);
-upper(ordinary)=slope(ordinary)+critical.*se(ordinary);
-exact=testable & se==0;
-p(exact & slope==0)=1; p(exact & slope~=0)=0;
-lower(exact)=slope(exact); upper(exact)=slope(exact);
-variable=testable & syy>0;
-r2(variable)=max(0,min(1,1-sse(variable)./syy(variable)));
-first=nan(size(n)); last=first;
-for j=1:numel(years)
-    first(valid(:,j) & isnan(first))=years(j);
-    last(valid(:,j))=years(j);
+function result=annual_linear_trend(values,years)
+%annual_linear_trend - Fit one linear trend per grid cell using regress
+%  result=annual_linear_trend(values,1993:2025)
+%  Rows are grid cells and columns are calendar years. Slopes are per year.
+
+years=double(years(:));
+values=double(values);
+assert(size(values,2)==numel(years) && all(isfinite(years)) && all(diff(years)>0))
+assert(~any(isinf(values(:))))
+
+n=sum(isfinite(values),2);
+slope=nan(size(n));
+p=slope; se=slope; r2=slope;
+first=slope; last=slope;
+ci=nan(size(values,1),2);
+
+for i=1:size(values,1)
+    if n(i)==0, continue; end
+    ind=isfinite(values(i,:));
+    x=years(ind);
+    y=values(i,ind)';
+    first(i)=x(1);
+    last(i)=x(end);
+    if n(i)<3, continue; end
+
+    % A constant series has no trend and undefined R squared.
+    if all(y==y(1))
+        slope(i)=0;
+        p(i)=1;
+        se(i)=0;
+        ci(i,:)=0;
+        continue
+    end
+
+    % Centre the years without closing gaps in the time series.
+    x=x-mean(x);
+    [b,bint,~,~,stats]=regress(y,[ones(size(x)) x]);
+    slope(i)=b(2);
+    ci(i,:)=bint(2,:);
+    r2(i)=stats(1);
+    p(i)=stats(3);
+    se(i)=sqrt(stats(4)/sum(x.^2));
 end
+
 result=struct('slope',slope,'p',p,'significant',p<0.05, ...
-    'n_years',n,'testable',testable,'slope_se',se, ...
-    'ci_lower',lower,'ci_upper',upper,'r_squared',r2, ...
+    'n_years',n,'testable',n>=3,'slope_se',se, ...
+    'ci_lower',ci(:,1),'ci_upper',ci(:,2),'r_squared',r2, ...
     'first_year',first,'last_year',last);
 end

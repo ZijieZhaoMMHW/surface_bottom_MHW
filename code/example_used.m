@@ -18,3 +18,9 @@ assert(isequal(days,[2 8 3 5 3]) && R==8/5 && missed==8/11)
 assert(abs(sum(fraction(1:3))-100)<1e-10)
 [~,~,r,f]=mhw_overlap(nan(size(surface)),bottom);
 assert(isnan(r) && f==1)
+
+%% Linear trend with one missing year and a constant series
+r=annual_linear_trend([2 NaN 6 8; 0 0 0 0],1999:2002);
+assert(isequal(r.n_years,[3;4]))
+assert(abs(r.slope(1)-2)<1e-12 && r.p(1)<.05)
+assert(r.slope(2)==0 && r.p(2)==1)

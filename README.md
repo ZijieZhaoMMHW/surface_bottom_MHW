@@ -11,7 +11,7 @@ Here we provide the MATLAB codes used to compare surface and bottom marine heatw
 - `run_region.m`, `combine_regions.m`, `area_mean.m` - Process individual ecoregions, combine the results and relate surface–bottom differences to mean MLD divided by bottom depth.
 - `prepare_glodap.m`, `match_glodap.m`, `cruise_bootstrap.py` - Compare GLORYS with GLODAPv3. The Python script retains the original NumPy sampling sequence for the 2,000 cruise bootstrap replicates.
 - `prepare_maps.m`, `draw_figures.m` - Plot Figs. 1–5 and Figs. S1–S4.
-- `example_used.m`, `check_paper.m` - Run a two-year example and check the global results.
+- `example_used.m`, `check_paper.m` - Run the overlap and trend examples and check the global results.
 
 ## [sh](sh)
 
@@ -37,7 +37,7 @@ bottom(501:505)=2;
 
 The first three columns of `days` give 2 surface-only days, 8 bottom-only days and 3 concurrent days. Of the 8 bottom-only days, 5 belong to an event with no surface overlap and 3 to an event with partial overlap. Here R is 8/5 (bottom-only days divided by surface MHW days). The fraction of bottom MHW days without a surface MHW is 8/11.
 
-Each event counts once in the long-term mean frequency (2 events in 2 years). The first event contributes to annual frequency and event characteristics in both years. Only the days falling in each year count towards annual MHW days. Trends require at least three years with finite values.
+Each event counts once in the long-term mean frequency (2 events in 2 years). The first event contributes to annual frequency and event characteristics in both years. Only the days falling in each year count towards annual MHW days. We use MATLAB's `regress` with an intercept and calendar year as the only predictor. Each fit uses at least three years with finite values and retains the spacing between years. For constant series we set the slope to zero and the p value to one.
 
 ## Data and requirements
 
